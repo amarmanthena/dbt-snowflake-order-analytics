@@ -1,5 +1,10 @@
 # dbt-snowflake-order-analytics
 
+[![ci](https://github.com/amarmanthena/dbt-snowflake-order-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/amarmanthena/dbt-snowflake-order-analytics/actions/workflows/ci.yml)
+[![docs](https://img.shields.io/badge/dbt%20docs-live-orange)](https://amarmanthena.github.io/dbt-snowflake-order-analytics/)
+[![release](https://img.shields.io/github/v/release/amarmanthena/dbt-snowflake-order-analytics)](https://github.com/amarmanthena/dbt-snowflake-order-analytics/releases)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Turn raw change-data-capture logs into tested, analytics-ready tables in Snowflake with dbt: current order state,
 customer history as a type 2 dimension, and revenue that reconciles to the cent.
 
@@ -17,6 +22,12 @@ flowchart LR
     E --> G[customer_lifetime_value]
     D --> G
 ```
+
+**Browse the models:** the [dbt docs site](https://amarmanthena.github.io/dbt-snowflake-order-analytics/) is rebuilt
+from `main` on every push, with column descriptions, tests and the lineage graph.
+
+**See it run on live data:** the [end-to-end demo](https://github.com/amarmanthena/cdc-order-pipeline/tree/main/e2e)
+feeds this project from a running Debezium pipeline instead of seeds.
 
 ## What it shows
 
@@ -67,7 +78,7 @@ dbt source freshness --target snowflake --vars '{cdc_schema: CDC}'
 
 ## What I'd add next
 
-- Source freshness alerts wired to Slack, and `dbt docs` published from CI
+- Source freshness alerts wired to Slack
 - Slim CI with `state:modified+` and deferral against production artifacts
 - Data contracts (`contract: enforced`) on the marts that dashboards depend on
 - A semantic layer metric for revenue so every tool computes it the same way
