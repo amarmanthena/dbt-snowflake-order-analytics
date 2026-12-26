@@ -1,0 +1,18 @@
+# Snowflake Kafka connector (Snowpipe Streaming) that lands the Debezium topics from
+# cdc-order-pipeline into RAW.CDC. Credentials come from the Connect worker's config provider.
+name=snowflake-cdc-sink
+connector.class=com.snowflake.kafka.connector.SnowflakeSinkConnector
+topics=shop.shop.dbo.customers,shop.shop.dbo.orders
+snowflake.topic2table.map=shop.shop.dbo.customers:RAW_CUSTOMERS_CDC,shop.shop.dbo.orders:RAW_ORDERS_CDC
+snowflake.ingestion.method=SNOWPIPE_STREAMING
+snowflake.enable.schematization=true
+snowflake.url.name=${env:SNOWFLAKE_URL}
+snowflake.user.name=${env:SNOWFLAKE_LOADER_USER}
+snowflake.private.key=${env:SNOWFLAKE_LOADER_PRIVATE_KEY}
+snowflake.role.name=LOADER
+snowflake.database.name=RAW
+snowflake.schema.name=CDC
+key.converter=org.apache.kafka.connect.json.JsonConverter
+key.converter.schemas.enable=false
+value.converter=org.apache.kafka.connect.json.JsonConverter
+value.converter.schemas.enable=false

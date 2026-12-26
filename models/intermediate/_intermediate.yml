@@ -1,0 +1,23 @@
+version: 2
+
+models:
+  - name: int_orders_latest
+    description: Latest known state per order, derived from the change log.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: latest_change_wins_and_deletes_are_kept
+    model: int_orders_latest
+    given:
+      - input: ref('stg_order_changes')
+        rows:
+          - { order_id: 1, customer_id: 9, status: PLACED,  amount: 10.00, is_deleted: false, changed_at: "2026-01-01 10:00:00" }
+          - { order_id: 1, customer_id: 9, status: SHIPPED, amount: 10.00, is_deleted: false, changed_at: "2026-01-01 12:00:00" }
+          - { order_id: 2, customer_id: 9, status: PLACED,  amount: 20.00, is_deleted: false, changed_at: "2026-01-01 10:00:00" }
+          - { order_id: 2, customer_id: 9, status: PLACED,  amount: 20.00, is_deleted: true,  changed_at: "2026-01-02 09:00:00" }
+    expect:
+      rows:
+        - { order_id: 1, status: SHIPPED, is_deleted: false }
+        - { order_id: 2, status: PLACED,  is_deleted: true }

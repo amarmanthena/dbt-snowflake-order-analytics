@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer history as a type 2 dimension, one row per meaningful change.
+    columns:
+      - name: customer_version_key
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["STANDARD", "SILVER", "GOLD", "PLATINUM"]
+
+  - name: fct_orders
+    description: Current state of each order, with the customer's tier when the order was placed.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_version_key
+        description: Null only if the customer has never been seen.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_version_key
+      - name: amount
+        data_tests: [not_null]
+
+  - name: fct_daily_revenue
+    description: Revenue by day and customer tier at order time. Cancelled and deleted orders are excluded.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: ["order_date", "customer_tier"]
+
+  - name: customer_lifetime_value
+    description: Lifetime orders and revenue per current customer.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+unit_tests:
+  - name: no_op_updates_do_not_create_new_versions
+    model: dim_customers
+    given:
+      - input: ref('stg_customer_changes')
+        rows:
+          - { customer_id: 7, customer_name: Ann, email: a@example.com, tier: STANDARD, change_op: c, changed_at: "2026-01-01 00:00:00" }
+          - { customer_id: 7, customer_name: Ann, email: a@example.com, tier: STANDARD, change_op: u, changed_at: "2026-01-02 00:00:00" }
+          - { customer_id: 7, customer_name: Ann, email: a@example.com, tier: GOLD,     change_op: u, changed_at: "2026-01-03 00:00:00" }
+    expect:
+      rows:
+        - { customer_id: 7, tier: STANDARD, valid_from: "2026-01-01 00:00:00", valid_to: "2026-01-03 00:00:00", is_current: false }
+        - { customer_id: 7, tier: GOLD,     valid_from: "2026-01-03 00:00:00", valid_to: null,                  is_current: true }

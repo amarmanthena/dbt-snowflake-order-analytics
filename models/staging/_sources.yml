@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: cdc
+    description: >
+      Row-level change logs landed by the Snowflake Kafka connector from the Debezium topics in
+      cdc-order-pipeline. Locally the seeds in /seeds play this role.
+    schema: "{{ var('cdc_schema', target.schema ~ '_raw') }}"
+    tables:
+      - name: raw_customers_cdc
+        description: One row per change to dbo.customers.
+      - name: raw_orders_cdc
+        description: One row per change to dbo.orders, including deletes (__op = 'd').
+        loaded_at_field: "to_timestamp(__source_ts_ms / 1000)"
+        freshness:
+          warn_after: { count: 1, period: hour }
+          error_after: { count: 6, period: hour }

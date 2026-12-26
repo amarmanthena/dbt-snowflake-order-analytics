@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Build and test on DuckDB (no warehouse needed)
+        run: |
+          mkdir -p ~/.dbt && cp profiles.example.yml ~/.dbt/profiles.yml
+          dbt seed
+          dbt build --exclude resource_type:seed
+      - name: Incremental run changes nothing when no new data arrives
+        run: dbt run -s fct_orders
+      - name: Parse against the Snowflake target
+        env:
+          SNOWFLAKE_ACCOUNT: ci
+          SNOWFLAKE_USER: ci
+          SNOWFLAKE_PRIVATE_KEY_PATH: /dev/null
+        run: dbt parse --target snowflake

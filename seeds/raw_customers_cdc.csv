@@ -1,0 +1,9 @@
+id,name,email,tier,__op,__source_ts_ms
+1,Ada Lovelace,ada@example.com,GOLD,c,1767225600000
+2,Alan Turing,alan@example.com,STANDARD,c,1767225600000
+3,Grace Hopper,grace@example.com,PLATINUM,c,1767225600000
+4,Katherine Johnson,katherine@example.com,STANDARD,c,1767232800000
+2,Alan Turing,alan@example.com,GOLD,u,1767333600000
+4,Katherine Johnson,kjohnson@example.com,STANDARD,u,1767369600000
+4,Katherine Johnson,kjohnson@example.com,SILVER,u,1767441600000
+5,Edsger Dijkstra,edsger@example.com,STANDARD,c,1767477600000

@@ -1,0 +1,36 @@
+name: order_analytics
+version: "1.0.0"
+config-version: 2
+profile: order_analytics
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  order_analytics:
+    +transient: true            # Snowflake: no Fail-safe storage cost for rebuildable models
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  order_analytics:
+    +schema: raw                # stands in for the tables the Snowflake Kafka connector lands
+    raw_customers_cdc:
+      +column_types:
+        __source_ts_ms: bigint
+    raw_orders_cdc:
+      +column_types:
+        amount: varchar(20)     # Debezium sends decimals as strings with decimal.handling.mode=string
+        created_at_ms: bigint
+        __source_ts_ms: bigint
+
+flags:
+  send_anonymous_usage_stats: false
